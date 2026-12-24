@@ -11,6 +11,17 @@ requires-python = ">=3.11"
 license = { text = "Internal" }
 authors = [{ name = "Platform Engineering / Network Automation" }]
 keywords = ["f5", "big-ip", "ltm", "gtm", "icontrol", "upgrade", "preflight"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: System Administrators",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: System :: Networking :: Monitoring",
+    "Typing :: Typed",
+]
 
 dependencies = [
     "typer>=0.12",
@@ -28,6 +39,12 @@ dev = [
     "mypy>=1.10",
     "types-PyYAML",
 ]
+
+[project.urls]
+Homepage = "https://lipford-dutch.github.io/f5-staging-precheck/"
+Documentation = "https://lipford-dutch.github.io/f5-staging-precheck/docs/"
+Source = "https://github.com/Lipford-Dutch/f5-staging-precheck"
+Changelog = "https://github.com/Lipford-Dutch/f5-staging-precheck/blob/main/CHANGELOG.md"
 
 [project.scripts]
 bigip-precheck = "bigip_precheck.cli:app"

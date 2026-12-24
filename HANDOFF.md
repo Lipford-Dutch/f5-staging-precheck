@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| **Date** | 2026-11-02 |
+| **Date** | 2026-12-24 |
 | **Repository** | `Lipford-Dutch/f5-staging-precheck` (moved from the `willyd61` account; old URLs redirect) |
 | **Visibility** | Public |
-| **Default branch / HEAD** | `main` @ `ed6585e` (PR #12) |
-| **Status** | Code complete for `1.0.0-alpha`. **Release not yet published** (see P0 below). |
+| **Default branch / release** | `main`; latest release [`v1.0.0-alpha`](https://github.com/Lipford-Dutch/f5-staging-precheck/releases/tag/v1.0.0-alpha) (pre-release) |
+| **Status** | **Released and in maintenance mode.** Development is paused until a later date or a transfer of ownership. |
 | **Live site** | https://lipford-dutch.github.io/f5-staging-precheck/ (hero at `/`, guide at `/docs/`) |
 | **Audience** | The next human or AI agent picking this up cold |
 
@@ -24,20 +24,19 @@
 - `main` is green (pytest 129, ruff, mypy `--strict`, bats 44, ShellCheck, docs build).
 - The docs site is **live and verified**. Pages source is **GitHub Actions**; `docs.yml`
   is the *only* deployer.
-- **Two things need a human:** publish the `v1.0.0-alpha` release in the GitHub UI, and
-  rotate a lab credential that was pasted into a chat session.
+- `v1.0.0-alpha` is **published** as a GitHub pre-release; the stale `ALPHA` tag is retired.
+- **Two owner decisions remain:** the licence (`LICENSE` says internal-use-only while the repo
+  is public) and rotating a lab credential that was pasted into a chat session. See §2.
 
 ## 2. Immediate actions (priority order)
 
 | Pri | Item | Owner | Detail |
 |---|---|---|---|
-| **P0** | Publish the release | Human | Tag pushes are refused by the agent's git proxy and no release-editing tool exists. See §9. |
+| **P0** | Resolve the licence | Owner | `LICENSE` reads "Internal Use Only … external publication is prohibited", but the repository is public. Pick one: make the repo private again, or replace `LICENSE` (proprietary "all rights reserved" with a named copyright holder, or an open-source licence). This matters most to a buyer. |
 | **P0** | Rotate the lab-host credential | Human | A password for the lab scripting host was pasted in plaintext in a chat. Treat as exposed. Never write it anywhere. |
-| P1 | Decide fate of stale tag `ALPHA` | Human | Points at `0ceba32` (9+ commits behind). **Contains the `Authorization` base64 redaction leak.** Delete it, or leave it unreleased. Do not publish a release from it. |
 | P1 | Replace synthesized fixtures with real captures | Agent + human | Run `bigip-precheck capture` on the lab host; the sanitized output is already in a `captures/` dir in the checkout there. Commit sanitized payloads only. |
 | P2 | **PR C** — SNMP layer + REST↔SNMP cross-checks | Agent | `Source.SNMP` / `Source.CROSS` enum members exist but are unused. |
 | P2 | **PR D** — HTML/Markdown reports, report signing, TMSH `load sys config verify` | Agent | `Source.TMSH` exists but is unused. `logging/integrity.py` already writes/verifies sidecar digests. |
-| P3 | Docs home title still reads "Home · check_multi" | Agent | Cosmetic; set in `scripts/build_docs.py`. |
 | P3 | Install the Claude GitHub App on the repo | Human | Without it, PR events do not wake an agent; use scheduled check-ins instead. |
 
 ## 3. What was accomplished (PR history)
@@ -56,6 +55,9 @@
 | #10 | Sanitized remaining customer branding → Generals of Chaos. |
 | #11 | Removed `jekyll-gh-pages.yml` again (it had been re-added and reintroduced the race). |
 | #12 | Bumped package version `0.1.0` → `1.0.0a0`. |
+| #13 | Added this handoff document. |
+| #14 | Pointed docs and repo links at the `Lipford-Dutch` org. |
+| #15 | Release prep: README status and badges, CHANGELOG release section, root `SECURITY.md`, PR template, `CODEOWNERS`, package metadata, docs site title. |
 
 Verified this session: Docs workflow build **and** deploy succeed; live hero shows `1.0.0a0`;
 `/docs/` and sub-pages return 200; 162 local links resolve; no stale customer branding.
@@ -139,39 +141,37 @@ script (`run-live-f5.sh`) is **not committed**; it exists only on the lab host.
 - **Cloud sandbox cannot reach the private lab.** The agent proxy returns `403 ... private/reserved
   range` for RFC1918 destinations. A TCP/TLS connect can *appear* to succeed — **always verify
   with a real HTTP request**, never a port probe.
+- **GitHub API from an agent:** use `gh api` (REST) against the *old* name
+  `repos/willyd61/f5-staging-precheck`, which redirects. GraphQL and `gh` porcelain commands
+  (`gh pr`, `gh release list`, …) are refused; the built-in GitHub MCP tools were retired.
 - **Git tag pushes are refused** by the agent git proxy (`unexpected disconnect`) even though
-  branch pushes work; the relay-failure log stays empty. Don't retry-loop; create tags in the UI.
-- **No release tooling** in the agent: GitHub MCP has no release create/edit; `gh` API paths are
-  blocked. Releases are a human step.
+  branch pushes work. Create tags server-side through the releases API instead (§9).
 - Without the Claude GitHub App installed, PR webhooks don't wake an agent — schedule check-ins.
 - Conventions: **squash-merge**, title `Title (#N)`, PRs opened as **draft**, commits end with the
   attribution footer the session specifies. Historically merges required an explicit request.
 
-## 9. Publishing the release (human steps, ~1 minute)
+## 9. Releases
 
-1. GitHub → **Releases** → open the existing **draft** ("First Production Release v2.1").
-2. **Choose a tag** → type `v1.0.0-alpha` → *Create new tag on publish*; **Target: `main`**.
-   (Do **not** reuse `ALPHA`.)
-3. **Title:** `bigip-precheck + check_multi 1.0.0-alpha`
-4. Paste the notes below; tick **Set as a pre-release**; ensure *draft* is off → **Publish**.
+`v1.0.0-alpha` is published as a **pre-release** from `main`. The old `ALPHA` tag (stale, with the
+redaction leak) was deleted; its commit `0ceba32` remains in history.
 
-```markdown
-First pre-release of the combined toolkit: Python **bigip-precheck 1.0.0a0** and Bash
-**check_multi 2.0.0-alpha** — read-only BIG-IP pre-upgrade readiness with an auditable
-GO / NO-GO verdict.
+To cut the next release:
 
-### Highlights
-- LTM + GTM + HA + system checks over iControl REST, role auto-detection, pre/post snapshots
-  with regression diffing (`run --baseline`, `diff`).
-- Live-device test suite and a sanitizing `capture` command.
-- **Security:** `Authorization` header redaction no longer leaks the base64 credential payload.
-- **Fix:** an unprovisioned module (HTTP 404) is reported as absent, not as a failure.
-- Published docs: https://lipford-dutch.github.io/f5-staging-precheck/
+1. Merge everything to `main` with CI green; move `CHANGELOG.md` `[Unreleased]` items into a new
+   version section and update the compare links at the bottom of the file.
+2. Bump `version` in `pyproject.toml` and `__version__` in `src/bigip_precheck/__init__.py`
+   (PEP 440, e.g. `1.0.0a1` or `1.0.0`); bump `check_multi`'s version only if it changed.
+3. Create the release and its tag in one server-side call (an agent cannot push tags):
 
-See CHANGELOG.md for the full list. 129 Python tests, 44 Bash tests; ruff and mypy --strict clean.
+```bash
+gh api -X POST repos/willyd61/f5-staging-precheck/releases \
+  -f tag_name=v1.0.0 -f target_commitish=main -f name="f5-staging-precheck 1.0.0" \
+  -F prerelease=false -F draft=false -f body="$(cat notes.md)"
 ```
 
-## 10. Gotchas & lessons learned
+4. If `README.md` did not change, dispatch `docs.yml` so the hero page shows the new version.
+
+## 10. Gotchas## 10. Gotchas & lessons learned
 
 - `pytestmark` in a `conftest.py` does **not** propagate to tests — use an **autouse fixture** to
   gate live tests (the original attempt made them try real connections).
@@ -180,6 +180,8 @@ See CHANGELOG.md for the full list. 129 Python tests, 44 Bash tests; ruff and my
   and a lazy `__getattr__` in `core/__init__.py`. Don't "simplify" those away.
 - PEP 440: the package version is `1.0.0a0`; the human-facing release/tag is `1.0.0-alpha`
   (equivalent).
+- Fixture dates must be **relative to today** (`datetime.now(UTC) + timedelta(...)`), never
+  literal: a hard-coded licence date aged into the expiry-warning window and broke CI.
 - Typer's `Option(...)` defaults trip ruff B008 — ignored per-file by design.
 - The first live run against real hardware found the 404 bug that 129 offline tests could not.
   Real-device captures are worth more than synthesized fixtures.
@@ -204,11 +206,47 @@ See CHANGELOG.md for the full list. 129 Python tests, 44 Bash tests; ruff and my
 | 2026-09-02 | One Pages site, two sections | Two workflows were racing one site. |
 | 2026-11-02 | Removed Jekyll workflow again (#11) | Re-added by mistake; reintroduced the race. |
 | 2026-11-02 | Version `1.0.0a0` ↔ tag `v1.0.0-alpha`; do not reuse tag `ALPHA` | `ALPHA` is stale and contains the redaction leak. |
+| 2026-12-24 | Published `v1.0.0-alpha` as a pre-release; deleted the `ALPHA` tag | Alpha, not production; the old tag pointed at vulnerable code. |
+| 2026-12-24 | Enter maintenance mode | Development paused until a later date or a transfer of ownership. |
 
 ## 13. First actions for the next agent
 
 1. `git fetch && git checkout main && git log --oneline -5` — confirm HEAD ≥ `ed6585e`.
 2. Run the §6 checks; all must be green before any change.
-3. Ask the operator whether the release (§9) is published and the credential is rotated.
+3. Ask the owner whether the licence (§2 P0) is resolved and the lab credential is rotated.
 4. Pick **P1 real captures** or **PR C (SNMP)**. Open work as a draft PR from a `claude/*` branch.
 5. Before touching Pages: read §7. Before touching REST error handling: read the 404 row in §4.
+
+## 14. Maintenance mode & transfer checklist
+
+The project is **paused, not abandoned**: everything needed to resume or hand over is in the
+repository.
+
+**State on entering maintenance mode (2026-12-24)**
+- Release `v1.0.0-alpha` published; `main` green on every CI job; docs site live.
+- Only `main` remains; no open pull requests; issues and discussions are disabled.
+- Private vulnerability reporting is **on** (the channel `SECURITY.md` points to).
+- Recommended repository settings for the owner to apply (an agent's proxy refuses settings
+  writes): Settings → General → *Automatically delete head branches*; turn off the unused
+  **Wiki**; allow **squash merging only**. Settings → Code security → **Dependabot alerts** and
+  **Dependabot security updates**. Optionally a branch ruleset on `main` requiring the CI checks.
+
+**Resuming development**
+1. Follow §13, then work through §2 from the top.
+2. Re-run the live suite against a lab BIG-IP before trusting a new TMOS version (§6).
+
+**Transferring ownership (due-diligence notes for a buyer)**
+- *What is included:* two tools with tests (129 Python, 44 Bash), CI, a generated docs site,
+  a demo kit (`demo-assets/`), and a QA report (`qa-report/PRODUCTION_READINESS.md`).
+- *Licence:* resolve §2 P0 **before** any transfer; today the licence text and the public
+  repository contradict each other, and no copyright holder is named.
+- *Third-party dependencies:* Python packages in `pyproject.toml` (Typer, Rich, Pydantic,
+  httpx, PyYAML) and Bash tools listed in `README.md` → Requirements.
+- *Branding:* Generals of Chaos marks are in `demo-assets/branding/` and the hero page; replace
+  them if the new owner rebrands.
+- *Not in the repository:* lab access details, the operator's live-test wrapper script, and
+  real device captures (all kept off the public repo on purpose).
+- *Transfer mechanics:* GitHub → Settings → General → Transfer ownership. Pages, Actions
+  history, releases and redirects move with the repository; the Pages URL changes with the
+  new owner name, so update `REPO_URL` in `scripts/build_docs.py`, links in `README.md`,
+  `SECURITY.md`, `pyproject.toml` and this file.

@@ -1,4 +1,4 @@
-# Changelog - Bump
+# Changelog
 
 All notable changes to this project are documented in this file. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
@@ -6,12 +6,44 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Changed
-- Rebranded demo kit, hero landing page, and remaining copy to **Generals of
-  Chaos**. Replaced the previous customer logo with the Lipford-Dutch org
-  emblem (`goc-logo.png`) and switched accent colors to GOC teal/gold.
+## [1.0.0-alpha] - 2026-12-24
 
-## [1.0.0-alpha] - 2026-08-11 — Official Alpha Release
+First tagged release, published as a GitHub pre-release: Python
+**`bigip-precheck` 1.0.0a0** and Bash **`check_multi` 2.0.0-alpha**. Feature work
+and the alpha QA pass were completed on 2026-08-11 (next section); this release
+adds the changes below. Development is paused after this release
+(maintenance mode; see `HANDOFF.md`).
+
+### Added
+- `HANDOFF.md`: state of the project, design decisions, run/test commands,
+  environment limits, open items and first steps for a new maintainer (#13).
+- Root `SECURITY.md` (vulnerability reporting and supported versions), a pull
+  request template, and `CODEOWNERS`.
+- `pyproject.toml` project URLs and classifiers.
+- README project-status notice and release/version badges.
+
+### Changed
+- Rebranded the demo kit, hero landing page and remaining copy to **Generals of
+  Chaos**; replaced the previous customer logo with the Lipford-Dutch org emblem
+  (`goc-logo.png`) and switched accent colours to GOC teal/gold (#10).
+- `bigip-precheck` package version `0.1.0` → `1.0.0a0`, the PEP 440 form of
+  `1.0.0-alpha` (#12).
+- Documentation site is a single GitHub Pages deployment: hero landing page at
+  `/`, technical guide at `/docs/` (#9). The competing Jekyll Pages workflow was
+  removed so `docs.yml` is the only deployer (#11).
+- Repository moved to the `Lipford-Dutch` organization; links updated (#14).
+- Documentation site title now names the project, not only `check_multi`.
+
+### Fixed
+- Test suite no longer depends on the calendar: the healthy-license fixture
+  hard-coded a service-check date that drifted into the 30-day warning window
+  in December 2026 and failed `test_license_ok`; it is now relative to today.
+
+### Security
+- Releases are cut from `v1.0.0-alpha`. The earlier `ALPHA` tag predated the
+  `Authorization`-header redaction fix and has been retired.
+
+## Alpha QA and hardening - 2026-08-11 (shipped in 1.0.0-alpha)
 
 First official alpha release of the combined `f5-staging-precheck` toolkit
 (Bash `check_multi` + Python `bigip-precheck`), prepared for **Generals of
@@ -206,3 +238,6 @@ Initial alpha of the redesigned, modular `check_multi` framework: plugin-style
 check modules, YAML configuration with environment profiles, a secure SSH
 abstraction with retries, controlled parallelism, an audit trail, structured
 `summary.json`, and optional executive Excel reports.
+
+[Unreleased]: https://github.com/Lipford-Dutch/f5-staging-precheck/compare/v1.0.0-alpha...HEAD
+[1.0.0-alpha]: https://github.com/Lipford-Dutch/f5-staging-precheck/releases/tag/v1.0.0-alpha

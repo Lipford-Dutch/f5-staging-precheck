@@ -7,6 +7,7 @@ can drop into this module later without touching the tests that consume it.
 
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 
@@ -46,11 +47,15 @@ PROVISION_LTM_ONLY = {
     ],
 }
 
+# Relative to today, so a healthy license never ages into the expiry-warning
+# window (a hard-coded date here started failing CI in December 2026).
+_SERVICE_CHECK_OK = (datetime.now(UTC) + timedelta(days=400)).strftime("%Y/%m/%d")
+
 LICENSE_OK = _stats(
     {
         "licensedOn": "2025/01/15",
         "licensedVersion": "16.1.3",
-        "serviceCheckDate": "2027/01/15",
+        "serviceCheckDate": _SERVICE_CHECK_OK,
         "registrationKey": "AAAAA-BBBBB-CCCCC-DDDDD-EEEEEEE",
     }
 )
