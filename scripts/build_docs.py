@@ -26,7 +26,7 @@ import markdown
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
-SITE_TITLE = "check_multi"
+SITE_TITLE = "f5-staging-precheck"
 SITE_TAGLINE = "Enterprise Device Audit Framework"
 REPO_URL = "https://github.com/Lipford-Dutch/f5-staging-precheck"
 

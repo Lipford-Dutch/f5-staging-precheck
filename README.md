@@ -6,11 +6,20 @@ Multi-function, parallel SSH-based audit tool for network appliances (primarily 
 
 [![CI](https://github.com/Lipford-Dutch/f5-staging-precheck/actions/workflows/ci.yml/badge.svg)](https://github.com/Lipford-Dutch/f5-staging-precheck/actions/workflows/ci.yml)
 [![Docs](https://github.com/Lipford-Dutch/f5-staging-precheck/actions/workflows/docs.yml/badge.svg)](https://github.com/Lipford-Dutch/f5-staging-precheck/actions/workflows/docs.yml)
-[![Version](https://img.shields.io/badge/Version-2.0.0--alpha-orange)]()
+[![Release](https://img.shields.io/github/v/release/Lipford-Dutch/f5-staging-precheck?include_prereleases&label=Release)](https://github.com/Lipford-Dutch/f5-staging-precheck/releases)
+[![check_multi](https://img.shields.io/badge/check__multi-2.0.0--alpha-orange)](https://github.com/Lipford-Dutch/f5-staging-precheck/blob/main/CHANGELOG.md)
+[![bigip-precheck](https://img.shields.io/badge/bigip--precheck-1.0.0a0-orange)](https://github.com/Lipford-Dutch/f5-staging-precheck/blob/main/src/bigip_precheck/README.md)
+[![Status](https://img.shields.io/badge/Status-maintenance%20mode-lightgrey)](https://github.com/Lipford-Dutch/f5-staging-precheck/blob/main/HANDOFF.md)
 [![ShellCheck](https://img.shields.io/badge/ShellCheck-clean-brightgreen)]()
 [![License](https://img.shields.io/badge/License-Internal-blue)]()
 
 📖 **Documentation site:** <https://lipford-dutch.github.io/f5-staging-precheck/>
+
+> **Project status: maintenance mode.** [`v1.0.0-alpha`](https://github.com/Lipford-Dutch/f5-staging-precheck/releases/tag/v1.0.0-alpha)
+> is the current release. Active development is paused; code, tests and
+> documentation are complete for this release. See [HANDOFF.md](HANDOFF.md)
+> for the project's state, open items and how to pick it up, and
+> [SECURITY.md](SECURITY.md) to report a vulnerability.
 
 ---
 
@@ -26,7 +35,8 @@ It was completely redesigned from a legacy monolithic Bash script into a clean, 
 > `bigip-precheck` performs deeper REST checks and emits a per-device and overall
 > **GO / NO-GO** verdict with a full audit trail. See its
 > [README](src/bigip_precheck/README.md) and
-> [architecture](docs/bigip-precheck/ARCHITECTURE.md). *(alpha; phase A)*
+> [architecture](docs/bigip-precheck/ARCHITECTURE.md). *(1.0.0a0: system, HA,
+> LTM and GTM checks, pre/post snapshots, live-device test suite)*
 
 ### Key Features (Alpha)
 
@@ -246,4 +256,4 @@ Internal Use Only – Platform Engineering / Network Automation
 
 ---
 
-*check_multi 2.0.0-alpha*
+*Release v1.0.0-alpha · check_multi 2.0.0-alpha · bigip-precheck 1.0.0a0*
