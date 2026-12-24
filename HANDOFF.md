@@ -225,8 +225,11 @@ repository.
 **State on entering maintenance mode (2026-12-24)**
 - Release `v1.0.0-alpha` published; `main` green on every CI job; docs site live.
 - Only `main` remains; no open pull requests; issues and discussions are disabled.
-- Repository settings: merged branches are deleted automatically; private vulnerability
-  reporting, Dependabot alerts and Dependabot security updates are on; the unused wiki is off.
+- Private vulnerability reporting is **on** (the channel `SECURITY.md` points to).
+- Recommended repository settings for the owner to apply (an agent's proxy refuses settings
+  writes): Settings → General → *Automatically delete head branches*; turn off the unused
+  **Wiki**; allow **squash merging only**. Settings → Code security → **Dependabot alerts** and
+  **Dependabot security updates**. Optionally a branch ruleset on `main` requiring the CI checks.
 
 **Resuming development**
 1. Follow §13, then work through §2 from the top.
